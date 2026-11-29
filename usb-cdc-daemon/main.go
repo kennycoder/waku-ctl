@@ -1937,7 +1937,7 @@ OUTER:
 		// }
 
 		// Open the serial port for real
-		port, err = serial.Open(portName, &serial.Mode{BaudRate: 115200, DataBits: 8, Parity: serial.NoParity, StopBits: 1})
+		port, err = serial.Open(portName, &serial.Mode{BaudRate: 115200, DataBits: 8, Parity: serial.NoParity, StopBits: serial.OneStopBit})
 		if err != nil {
 			overlayText.SetText("Error opening serial port, please try again")
 			connectionOverlay.Refresh()

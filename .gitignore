@@ -18,3 +18,5 @@ usb-cdc-daemon/waku-ctl-manager
 .cache
 .clangd
 compile_commands.json
+
+usb-cdc-daemon-cpp/build
