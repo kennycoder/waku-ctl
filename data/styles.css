@@ -1716,3 +1716,41 @@ a.ui-button:active,
 .ui-widget-shadow {
 	box-shadow: 0 0 5px #666
 }
+
+/* Fan configuration tabs (moved from fans.html) */
+.tab-content {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+.tab-content.active {
+  visibility: visible;
+  height: auto;
+  overflow: auto;
+}
+
+.tabs ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  border-bottom: 1px solid #ccc;
+}
+
+.tabs ul li a {
+  display: block;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: #333;
+  border: 1px solid transparent;
+  border-bottom: none;
+  cursor: pointer;
+}
+
+.tabs ul li a.active {
+  background-color: #fff;
+  border-color: #ccc;
+  border-bottom: 1px solid #fff;
+  margin-bottom: -1px;
+}

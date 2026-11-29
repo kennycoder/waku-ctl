@@ -1345,6 +1345,9 @@ void InitializeHttpServer() {
   webServer.on("/all-jquery-deps.min.js", [](AsyncWebServerRequest *request) {
     StreamFile("/all-jquery-deps.min.js", "text/javascript", true, request);
   });
+  webServer.on("/app.js", [](AsyncWebServerRequest *request) {
+    StreamFile("/app.js", "text/javascript", true, request);
+  });
   webServer.on("/styles.css", [](AsyncWebServerRequest *request) {
     StreamFile("/styles.css", "text/css", true, request);
   });

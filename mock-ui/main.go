@@ -36,6 +36,10 @@ func main() {
 		noCacheHeaders(w)
 		http.ServeFile(w, r, "../data/curves.html")
 	})
+	http.HandleFunc("/app.js", func(w http.ResponseWriter, r *http.Request) {
+		noCacheHeaders(w)
+		http.ServeFile(w, r, "../data/app.js")
+	})
 	http.HandleFunc("/all-jquery-deps.min.js", func(w http.ResponseWriter, r *http.Request) {
 		noCacheHeaders(w)
 		http.ServeFile(w, r, "../data/all-jquery-deps.min.js")
