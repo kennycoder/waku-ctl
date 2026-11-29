@@ -7,18 +7,19 @@
   <script src="/all-jquery-deps.min.js"></script>
   <script src="/app.js"></script>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
   <div class="sidebar">
     <div class="card">
-      <div class="logo-container">
+      <div class="sidebar-header">
         <img src="/logo.png" alt="WaKu-ctl Logo">
+        <h2>Menu</h2>
       </div>
-      <h2>Menu</h2>
       <a href="/">Home</a>
-      <a href="/fans" class="active">Fans & Temperatures</a>
+      <a href="/fans" class="active">Fan Config</a>
       <a href="/rgb">ARGB Lighting</a>
       <a href="/settings">Settings</a>
     </div>
@@ -26,7 +27,7 @@
 
   <div class="content">
     <div class="card">
-      <h1>Fans & Temperatures</h1>
+      <h1>Fan Config</h1>
 
       <form id="fan-curves" class="fans-config">
         <div id="charts"></div>

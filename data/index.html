@@ -6,18 +6,19 @@
 <script src="/all-jquery-deps.min.js"></script>
 <script src="/app.js"></script>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
   <div class="sidebar">
     <div class="card">
-      <div class="logo-container">
+      <div class="sidebar-header">
         <img src="/logo.png" alt="WaKu-ctl Logo">
+        <h2>Menu</h2>
       </div>
-      <h2>Menu</h2>
       <a href="/" class="active">Home</a>
-      <a href="/fans">Fans & Temperatures</a>
+      <a href="/fans">Fan Config</a>
       <a href="/rgb">ARGB Lighting</a>
       <a href="/settings">Settings</a>
     </div>
@@ -27,18 +28,15 @@
     <div class="card">
       <h2>Current status</h2>
 
-      <div class="data-section">
-        <h3>Temperatures</h3>
-        <div class="data-container" id="temps-container">
-          <!-- Temperature data will be loaded here -->
-        </div>
-      </div>
-      <div class="data-section">
-        <h3>Fans</h3>
-        <div class="data-container" id="fans-container">
-          <!-- Fan data will be loaded here -->
-        </div>
-      </div>
+      <div class="dash-section-title">Device Overview</div>
+      <div class="dash-grid-3" id="overview-container"></div>
+
+      <div class="dash-section-title">Temperatures</div>
+      <div class="dash-grid-3" id="temps-container"></div>
+      <div class="dash-grid-3 dash-deltas" id="deltas-container"></div>
+
+      <div class="dash-section-title">Fans &amp; Pump</div>
+      <div class="dash-grid-4" id="fans-container"></div>
     </div>
   </div>
 </body>

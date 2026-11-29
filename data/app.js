@@ -37,61 +37,181 @@
 
   // --- Home Page (index.html) ---
   function initIndexPage() {
+    const rgbModeNames = ['Off', 'Static', '2-Color Wave', '2-Color Moving', 'Rainbow', 'Pass-through'];
+    const screenNames = ['Overview', 'Temperatures', 'Fans', 'RGB', 'Big Temp'];
+    const passthroughNames = { 0: 'FAN_PUMP', 1: 'FAN_1', 2: 'FAN_2', 3: 'FAN_3' };
+
+    let deviceSettings = null;
+    let rgbData = null;
+    let curvesData = null;
+    let isOnline = false;
+
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderOverview() {
+      const container = $('#overview-container');
+      container.empty();
+
+      // Card 1: Connection & Network
+      const connAccent = isOnline ? 'accent-green' : 'accent-red';
+      const dotClass = isOnline ? 'online' : 'offline';
+      const connLabel = isOnline ? 'Device Online' : 'Disconnected';
+      let netLine = 'WiFi: Loading...';
+      let mqttLine = 'MQTT: -';
+      if (deviceSettings) {
+        if (deviceSettings.offline_mode) {
+          netLine = 'Mode: Offline (AP Only)';
+        } else if (deviceSettings.ssid) {
+          netLine = 'WiFi: ' + escHtml(deviceSettings.ssid);
+        } else {
+          netLine = 'WiFi: Not configured';
+        }
+        mqttLine = 'MQTT: ' + (deviceSettings.mqtt_enable ? 'Enabled' : 'Off');
+      }
+      container.append(`
+        <div class="dash-card ${connAccent}">
+          <div class="dash-card-label">Connection &amp; Network</div>
+          <div class="dash-card-line"><span class="status-dot ${dotClass}"></span><span>${connLabel}</span></div>
+          <div class="dash-card-line">${netLine}</div>
+          <div class="dash-card-sub">${mqttLine}</div>
+        </div>
+      `);
+
+      // Card 2: RGB Lighting
+      const led0 = rgbData && rgbData.LED_0 ? rgbData.LED_0 : { mode: 0 };
+      const led1 = rgbData && rgbData.LED_1 ? rgbData.LED_1 : { mode: 0 };
+      const anyRgbOn = (led0.mode && led0.mode != 0) || (led1.mode && led1.mode != 0);
+      function rgbLine(idx, led) {
+        const m = parseInt(led.mode || 0, 10);
+        const modeTxt = rgbModeNames[m] || 'Unknown';
+        let swatches = '';
+        if (m !== 0 && m !== 4 && led.start_color !== undefined) {
+          swatches += `<span class="rgb-swatch" style="background:${toHexColorString(led.start_color)}"></span>`;
+          if ((m === 2 || m === 3) && led.end_color !== undefined) {
+            swatches += `<span class="rgb-swatch" style="background:${toHexColorString(led.end_color)}"></span>`;
+          }
+        }
+        return `<div class="dash-card-line"><span>ARGB #${idx}: ${modeTxt}</span>${swatches}</div>`;
+      }
+      container.append(`
+        <div class="dash-card ${anyRgbOn ? 'accent-purple' : 'accent-slate'}">
+          <div class="dash-card-label">RGB Lighting</div>
+          ${rgbLine(1, led0)}
+          ${rgbLine(2, led1)}
+        </div>
+      `);
+
+      // Card 3: Device & Display
+      const scr = deviceSettings ? (screenNames[deviceSettings.current_screen] || 'Overview') : '-';
+      const pt = deviceSettings && passthroughNames[deviceSettings.fan_passthrough]
+        ? passthroughNames[deviceSettings.fan_passthrough]
+        : 'None';
+      const host = deviceSettings && deviceSettings.hostname ? escHtml(deviceSettings.hostname) : 'waku-ctl.local';
+      container.append(`
+        <div class="dash-card accent-blue">
+          <div class="dash-card-label">Device &amp; Display</div>
+          <div class="dash-card-line">Screen: ${scr}</div>
+          <div class="dash-card-line">Passthrough: ${pt}</div>
+          <div class="dash-card-sub">Host: ${host}</div>
+        </div>
+      `);
+    }
+
+    function formatTempVal(v) {
+      return Math.abs(v) > 0 ? (Math.round((v + Number.EPSILON) * 100) / 100) : null;
+    }
+
     function updateData() {
       $.ajax({
         url: '/get-data',
         type: 'GET',
         dataType: 'json',
         success: function (response) {
+          isOnline = true;
+          renderOverview();
+
           const data = response.data || {};
           const units = response.units || 'C';
           const tempsContainer = $('#temps-container');
+          const deltasContainer = $('#deltas-container');
           const fansContainer = $('#fans-container');
           tempsContainer.empty();
+          deltasContainer.empty();
           fansContainer.empty();
 
           if (data.temps) {
-            for (const key in data.temps) {
-              if (Object.prototype.hasOwnProperty.call(data.temps, key)) {
-                const label = key.replace(/_/g, ' ');
-                const value = data.temps[key];
-                const displayValue = Math.abs(value) > 0
-                  ? (Math.round((value + Number.EPSILON) * 100) / 100)
-                  : 'N/A';
-                if (displayValue !== 'N/A') {
-                  tempsContainer.append(`
-                    <div class="data-item">
-                      <span class="data-label">${label}:</span>
-                      <div class="data-value">${displayValue}°${units}</div>
-                    </div>
-                  `);
-                }
-              }
-            }
+            const primary = [
+              { key: 'TEMP_1', label: 'Sensor 0' },
+              { key: 'TEMP_2', label: 'Sensor 1' },
+              { key: 'TEMP_3', label: 'Sensor 2' }
+            ];
+            primary.forEach(function (item) {
+              const val = formatTempVal(data.temps[item.key]);
+              const txt = val !== null ? `${val} °${units}` : 'N/A';
+              tempsContainer.append(`
+                <div class="dash-card accent-orange">
+                  <div class="dash-card-label">${item.label}</div>
+                  <div class="dash-card-value">${txt}</div>
+                </div>
+              `);
+            });
+
+            const deltas = [
+              { key: 'DELTA_T1_T2', label: 'Delta T1 - T2' },
+              { key: 'DELTA_T1_T3', label: 'Delta T1 - T3' },
+              { key: 'DELTA_T2_T3', label: 'Delta T2 - T3' }
+            ];
+            deltas.forEach(function (item) {
+              const val = formatTempVal(data.temps[item.key]);
+              const txt = val !== null ? `${val} °${units}` : 'N/A';
+              deltasContainer.append(`
+                <div class="dash-card accent-amber">
+                  <div class="dash-card-label">${item.label}</div>
+                  <div class="dash-card-value compact">${txt}</div>
+                </div>
+              `);
+            });
           }
 
           if (data.fans) {
-            for (const key in data.fans) {
-              if (Object.prototype.hasOwnProperty.call(data.fans, key)) {
-                const label = key.replace(/_/g, ' ');
-                const value = data.fans[key];
-                fansContainer.append(`
-                  <div class="data-item">
-                    <span class="data-label">${label} Speed:</span>
-                    <div class="data-value">${value} RPM</div>
-                  </div>
-                `);
-              }
-            }
+            const fanDefs = [
+              { dataKey: 'FAN_PUMP', cfgKey: 'FAN_0', label: 'Pump (FAN 0)' },
+              { dataKey: 'FAN_1',    cfgKey: 'FAN_1', label: 'Fan 1' },
+              { dataKey: 'FAN_2',    cfgKey: 'FAN_2', label: 'Fan 2' },
+              { dataKey: 'FAN_3',    cfgKey: 'FAN_3', label: 'Fan 3' }
+            ];
+            fanDefs.forEach(function (item) {
+              const rpm = data.fans[item.dataKey] !== undefined ? data.fans[item.dataKey] : '-';
+              const modeVal = curvesData && curvesData[item.cfgKey] ? curvesData[item.cfgKey].mode : 0;
+              const modeTxt = (modeVal == 1) ? 'PID' : 'Curve';
+              fansContainer.append(`
+                <div class="dash-card accent-sky">
+                  <div class="dash-card-label">${item.label}</div>
+                  <div class="dash-card-value compact">${rpm} RPM</div>
+                  <div class="dash-card-sub">Mode: ${modeTxt}</div>
+                </div>
+              `);
+            });
           }
         },
         error: function (error) {
           console.error('Error fetching data:', error);
-          $('#data-container').html('<p>Error loading data. Please try again later.</p>');
+          isOnline = false;
+          renderOverview();
         }
       });
     }
 
+    renderOverview();
+    $.getJSON('/get-settings', function (d) { deviceSettings = d; renderOverview(); });
+    $.getJSON('/get-rgb', function (d) { rgbData = d; renderOverview(); });
+    $.getJSON('/get-curves', function (d) { curvesData = d; updateData(); });
     updateData();
     setInterval(updateData, 5000);
   }

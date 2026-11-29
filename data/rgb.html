@@ -7,18 +7,19 @@
   <script src="/all-jquery-deps.min.js"></script>
   <script src="/app.js"></script>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/styles.css">
 </head>
 
 <body>
   <div class="sidebar">
     <div class="card">
-      <div class="logo-container">
+      <div class="sidebar-header">
         <img src="/logo.png" alt="WaKu-ctl Logo">
+        <h2>Menu</h2>
       </div>
-      <h2>Menu</h2>
       <a href="/">Home</a>
-      <a href="/fans">Fans & Temperatures</a>
+      <a href="/fans">Fan Config</a>
       <a href="/rgb" class="active">ARGB Lighting</a>
       <a href="/settings">Settings</a>
     </div>
@@ -72,7 +73,7 @@
         <label for="speed_led_1">Effect speed (<span id="speed_led_1_val">32</span>):</label>
         <input type="range" min="1" max="100" value="13" class="slider" id="speed_led_1" name="speed_led_1">
 
-        <button type="submit" style="grid-column: 2;">Save Colors</button>
+        <button type="submit" class="form-submit-btn">Save Colors</button>
       </form>
     </div>
   </div>
