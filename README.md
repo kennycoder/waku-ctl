@@ -84,15 +84,17 @@ Also available in [PDF format](media/schematic.pdf).
 
 [<img src="media/ui-1.png" width="49%">](media/ui-1.png)
 [<img src="media/ui-2.png" width="49%">](media/ui-2.png)
-[<img src="media/ui-3.png" width="49%">](media/ui-2.png)
-[<img src="media/ui-4.png" width="49%">](media/ui-2.png)
+[<img src="media/ui-3.png" width="49%">](media/ui-3.png)
+[<img src="media/ui-4.png" width="49%">](media/ui-4.png)
+[<img src="media/ui-5.png" width="49%">](media/ui-5.png)
 
 ## Standalone UI
 
 [<img src="media/wui-1.png" width="49%">](media/wui-1.png)
 [<img src="media/wui-2.png" width="49%">](media/wui-2.png)
-[<img src="media/wui-3.png" width="49%">](media/wui-2.png)
-[<img src="media/wui-4.png" width="49%">](media/wui-2.png)
+[<img src="media/wui-3.png" width="49%">](media/wui-3.png)
+[<img src="media/wui-4.png" width="49%">](media/wui-4.png)
+[<img src="media/wui-5.png" width="49%">](media/wui-5.png)
 
 ---
 

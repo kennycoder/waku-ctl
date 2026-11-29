@@ -41,7 +41,7 @@ public:
         nid_.uCallbackMessage = kTrayCallbackMsg;
         nid_.hIcon = LoadIconW(hInst, L"IDI_ICON1");
         if (!nid_.hIcon) {
-            nid_.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+            nid_.hIcon = LoadIconW(nullptr, MAKEINTRESOURCEW(32512));
         }
         wcscpy_s(nid_.szTip, L"Waku Controller");
 
