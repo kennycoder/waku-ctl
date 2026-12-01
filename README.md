@@ -49,7 +49,6 @@ I'm happy to assemble a board for you for a fee, just drop me a message via emai
 *   `/case`: Contains the STL files for the 3D printable case.
 *   `/src`: Contains the source code for the ESP32 firmware.
 *   `/data`: Contains the web interface files.
-*   `/usb-cdc-daemon`: Contains the original Go/Fyne system tray daemon that reads data via USB and submits it to HWiNFO64.
 *   `/usb-cdc-daemon-cpp`: Contains the C++20 / Dear ImGui system tray daemon for Linux and Windows (with HWiNFO64 integration on Windows).
 
 The firmware is developed using Visual Studio Code with the PlatformIO extension.
@@ -66,9 +65,7 @@ The firmware is developed using Visual Studio Code with the PlatformIO extension
 8.  Click "Build Filesystem Image" and "Upload Filesystem Image"
 9.  Reset the device and connect to its access point under the name of "waku-ctl" to finish setup.
 
-## Building the USB CDC tray daemon for HWInfo64 integration
-
-### C++ / Dear ImGui (`usb-cdc-daemon-cpp`)
+### Building the USB CDC tray daemon for HWInfo64 integration
 
 1.  Install a C++20 compiler and [CMake](https://cmake.org/download/) (>= 3.20) (plus X11/Wayland/OpenGL dev headers on Linux).
 2.  Configure and build (CMake automatically fetches `nlohmann/json`, `glfw`, `imgui`, and `stb`):
@@ -77,12 +74,6 @@ The firmware is developed using Visual Studio Code with the PlatformIO extension
     cmake --build usb-cdc-daemon-cpp/build --config Release -j
     ```
 3.  Run the resulting `waku-ctl-manager` binary (on Windows, check HWiNFO64 to see telemetry).
-
-### Go / Fyne (`usb-cdc-daemon`)
-
-1.  Install [golang](https://go.dev/doc/install)
-2.  Enter `usb-cdc-daemon` folder and run `go build .`
-3.  Execute the binary and check HWInfo64, you should start getting telemetry
 
 ### PCB layout
 
