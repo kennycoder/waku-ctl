@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Waku Controller
+Comment=WaKu Controller USB CDC Daemon & Manager
+Exec=waku-ctl-manager
+Icon=com.kennyslabs.wakuctl
+Terminal=false
+Categories=Utility;System;

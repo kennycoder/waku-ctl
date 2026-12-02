@@ -136,3 +136,26 @@ if(BUILD_TESTING)
     target_link_libraries(waku_ctl_tests PRIVATE waku_core)
     add_test(NAME waku_ctl_tests COMMAND waku_ctl_tests)
 endif()
+
+# --- Install & CPack Packaging (.deb / .rpm) ---
+install(TARGETS waku-ctl-manager RUNTIME DESTINATION bin)
+
+if(UNIX AND NOT APPLE)
+    install(FILES assets/com.kennyslabs.wakuctl.desktop
+            DESTINATION share/applications)
+    install(FILES assets/tray.png
+            DESTINATION share/icons/hicolor/256x256/apps
+            RENAME com.kennyslabs.wakuctl.png)
+endif()
+
+set(CPACK_PACKAGE_NAME "waku-ctl-manager")
+set(CPACK_PACKAGE_VENDOR "Kenny's Labs")
+set(CPACK_PACKAGE_CONTACT "Kenny's Labs <noreply@kennyslabs.com>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "WaKu Controller USB CDC Daemon & Manager")
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_RPM_PACKAGE_LICENSE "MIT")
+set(CPACK_RPM_PACKAGE_GROUP "Applications/System")
+set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
+include(CPack)

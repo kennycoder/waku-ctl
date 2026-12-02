@@ -1,0 +1,155 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-packages:
+    name: Build Linux (.deb & .rpm)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake \
+            pkg-config \
+            rpm \
+            dpkg-dev \
+            libx11-dev \
+            libxrandr-dev \
+            libxinerama-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libgl-dev \
+            libwayland-dev \
+            libxkbcommon-dev \
+            libglib2.0-dev
+
+      - name: Configure CMake
+        run: |
+          cmake -S usb-cdc-daemon-cpp -B usb-cdc-daemon-cpp/build \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build usb-cdc-daemon-cpp/build -j
+
+      - name: Run unit tests
+        run: ctest --test-dir usb-cdc-daemon-cpp/build --output-on-failure
+
+      - name: Package .deb and .rpm
+        working-directory: usb-cdc-daemon-cpp/build
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            PKG_VER="${GITHUB_REF_NAME#v}"
+            cpack -G "DEB;RPM" -D CPACK_PACKAGE_VERSION="${PKG_VER}"
+          else
+            cpack -G "DEB;RPM"
+          fi
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            usb-cdc-daemon-cpp/build/*.deb
+            usb-cdc-daemon-cpp/build/*.rpm
+
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S usb-cdc-daemon-cpp -B usb-cdc-daemon-cpp/build
+
+      - name: Build
+        run: cmake --build usb-cdc-daemon-cpp/build --config Release --parallel
+
+      - name: Run unit tests
+        run: ctest --test-dir usb-cdc-daemon-cpp/build -C Release --output-on-failure
+
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item usb-cdc-daemon-cpp/build/Release/waku-ctl-manager.exe dist/
+          Compress-Archive -Path dist/waku-ctl-manager.exe -DestinationPath waku-ctl-manager-windows-x64.zip
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-package
+          path: waku-ctl-manager-windows-x64.zip
+
+  build-esp32:
+    name: Build ESP32-S3 Firmware (pioarduino)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build firmware
+        run: pio run -e esp32-s3-waku-ctl
+
+      - name: Build LittleFS filesystem image
+        run: pio run -e esp32-s3-waku-ctl -t buildfs
+
+      - name: Stage firmware artifacts
+        run: |
+          mkdir -p esp32-dist
+          cp .pio/build/esp32-s3-waku-ctl/firmware.bin esp32-dist/
+          cp .pio/build/esp32-s3-waku-ctl/littlefs.bin esp32-dist/
+          cp .pio/build/esp32-s3-waku-ctl/bootloader.bin esp32-dist/
+          cp .pio/build/esp32-s3-waku-ctl/partitions.bin esp32-dist/
+
+      - name: Upload ESP32 firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: esp32-dist/*.bin
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-linux-packages, build-windows, build-esp32]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
