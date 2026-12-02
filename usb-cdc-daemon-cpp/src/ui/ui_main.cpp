@@ -195,12 +195,16 @@ int runMainGui(AppState& state) {
                 ofs.write(reinterpret_cast<const char*>(kTrayPngData), static_cast<std::streamsize>(kTrayPngSize));
             }
 
+            fs::path systemDesktop = "/usr/share/applications/com.kennyslabs.wakuctl.desktop";
             fs::path desktopPath = appDir / "com.kennyslabs.wakuctl.desktop";
-            if (!fs::exists(desktopPath, ec)) {
+            if (!fs::exists(systemDesktop, ec) && !fs::exists(desktopPath, ec)) {
+                fs::path exePath = fs::read_symlink("/proc/self/exe", ec);
+                std::string execLine = (!ec && !exePath.empty()) ? ("\"" + exePath.string() + "\"") : "waku-ctl-manager";
                 std::ofstream ofs(desktopPath, std::ios::trunc);
                 ofs << "[Desktop Entry]\n"
                     << "Type=Application\n"
                     << "Name=Waku Controller\n"
+                    << "Exec=" << execLine << "\n"
                     << "Icon=com.kennyslabs.wakuctl\n"
                     << "Terminal=false\n"
                     << "Categories=Utility;System;\n";
