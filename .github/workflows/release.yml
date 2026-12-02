@@ -111,7 +111,7 @@ jobs:
         run: |
           mkdir -p esp32-dist
           cp build/waku-ctl.bin esp32-dist/firmware.bin
-          cp build/spiffs.bin esp32-dist/littlefs.bin
+          cp build/littlefs.bin esp32-dist/littlefs.bin
           cp build/bootloader/bootloader.bin esp32-dist/bootloader.bin
           cp build/partition_table/partition-table.bin esp32-dist/partitions.bin
 

@@ -266,7 +266,7 @@ void setup() {
   delay(1000); // Wait for serial
   Serial.println("--- WaKu-ctl Booting ---");
 
-  if (!LittleFS.begin(FORMAT_FS_ON_FAIL)) {
+  if (!LittleFS.begin(FORMAT_FS_ON_FAIL, "/littlefs", 10, "littlefs")) {
     Serial.println("LittleFS Mount Failed!");
     return;
   }

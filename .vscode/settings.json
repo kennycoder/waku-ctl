@@ -6,5 +6,15 @@
         "numeric": "cpp"
     },
     "idf.currentSetup": "/home/nikolai/.espressif/v5.4.5/esp-idf",
-    "idf.monitorPort": "/dev/ttyUSB0"
+    "idf.monitorPort": "/dev/ttyUSB0",
+    "terminal.integrated.profiles.linux": {
+        "ESP-IDF Bash": {
+            "path": "/bin/bash",
+            "args": [
+                "-c",
+                "[ -f \"$HOME/.espressif/v5.4.5/esp-idf/export.sh\" ] && . \"$HOME/.espressif/v5.4.5/esp-idf/export.sh\"; exec /bin/bash -i"
+            ]
+        }
+    },
+    "terminal.integrated.defaultProfile.linux": "ESP-IDF Bash"
 }

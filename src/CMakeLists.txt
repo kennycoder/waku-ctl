@@ -25,4 +25,4 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     -Wno-missing-field-initializers
 )
 
-littlefs_create_partition_image(spiffs ../data FLASH_IN_PROJECT)
+littlefs_create_partition_image(littlefs ../data FLASH_IN_PROJECT)
