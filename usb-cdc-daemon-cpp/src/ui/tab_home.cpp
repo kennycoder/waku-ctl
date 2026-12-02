@@ -119,7 +119,7 @@ void renderHomeTab(AppState& state) {
     ImGui::Spacing();
 
     const float statusCardW = (availW - gap * 2.0f) / 3.0f;
-    const float statusCardH = 92.0f;
+    const float statusCardH = 100.0f;
 
     // Card 1: Connection & Network Mode
     if (beginCard("CardConn", statusCardW, statusCardH,
@@ -144,7 +144,7 @@ void renderHomeTab(AppState& state) {
     // Card 2: RGB Status
     bool anyRgbOn = (rgb["LED_0"].mode != 0) || (rgb["LED_1"].mode != 0);
     if (beginCard("CardRgb", statusCardW, statusCardH,
-                  anyRgbOn ? IM_COL32(168, 85, 247, 255) : IM_COL32(100, 116, 139, 255))) {
+                  anyRgbOn ? IM_COL32(168, 85, 247, 255) : IM_COL32(100, 116, 139, 258))) {
         ImGui::TextColored(ImVec4(0.58f, 0.64f, 0.72f, 1.0f), "RGB LIGHTING");
         ImGui::Spacing();
         for (int i = 0; i < 2; ++i) {
@@ -167,7 +167,7 @@ void renderHomeTab(AppState& state) {
     ImGui::SameLine(0.0f, gap);
 
     // Card 3: Display & System
-    if (beginCard("CardSys", statusCardW, statusCardH, IM_COL32(59, 130, 246, 255))) {
+    if (beginCard("CardSys", statusCardW, statusCardH, IM_COL32(59, 130, 246, 258))) {
         ImGui::TextColored(ImVec4(0.58f, 0.64f, 0.72f, 1.0f), "DEVICE & DISPLAY");
         ImGui::Spacing();
         ImGui::Text("Screen: %s", screenName(settings.currentScreen));

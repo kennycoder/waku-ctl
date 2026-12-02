@@ -244,6 +244,12 @@ void InitializeFanCurves() {
 
 // --- Core Logic & Tasks ---
 
+// Allocate a real IN endpoint (instead of dummy 0x85) for CDC0 so TinyUSB
+// DWC2 dfifo_alloc succeeds on ESP32-S3 (which has 5 IN FIFOs: 0..4).
+bool tud_cdc_0_use_notify() {
+  return true;
+}
+
 void setup() {
 
   init_globals();
@@ -443,7 +449,7 @@ void MonitorStatesTask(void *pvParameters) {
         }
         temp_alarm_active = true;
         if (!b_TempAlarmFiring)
-          Serial.printf("ALARM: Temp high on %s (%.1fC)\n", settings.sensor_id,
+          Serial.printf("ALARM: Temp high on %d (%.1fC)\n", settings.sensor_id,
                         temp);
       }
 
@@ -739,8 +745,8 @@ void DisplayDataTask(void *pvParameters) {
                           (t < 32 && systemSettings.units == "F") || isnan(t))
                              ? "N/A"
                              : (String(t, 1) + systemSettings.units);
-        Serial.printf("TEMP_%d: %s\n", (i + 1), print_t);
-        oledDisplay.printf("TEMP_%d: %s\n", (i + 1), print_t);
+        Serial.printf("TEMP_%d: %s\n", (i + 1), print_t.c_str());
+        oledDisplay.printf("TEMP_%d: %s\n", (i + 1), print_t.c_str());
       }
 
       oledDisplay.setCursor(50, 56);
@@ -750,7 +756,7 @@ void DisplayDataTask(void *pvParameters) {
     case ScreenView::Fans:
       oledDisplay.printf("  ### FAN SPEED ### \n\n");
       for (int fan_id = 0; fan_id < ACTIVE_FANS; fan_id++) {
-        oledDisplay.printf("FAN_%s: %4lu RPM\n", a_FanNames[fan_id],
+        oledDisplay.printf("FAN_%s: %4lu RPM\n", a_FanNames[fan_id].c_str(),
                            a_CurrentFanSpeedsRpm[fan_id]);
       }
       oledDisplay.setCursor(50, 56);
@@ -806,7 +812,7 @@ void DisplayDataTask(void *pvParameters) {
         if (print_t != "N/A") {
           oledDisplay.setTextSize(4);
           oledDisplay.setCursor(4, 20);
-          oledDisplay.printf("%s", print_t);
+          oledDisplay.printf("%s", print_t.c_str());
           oledDisplay.setTextSize(1);
         }
       }
@@ -892,7 +898,8 @@ void SaveFanCurvesFromJson(const JsonVariant &json) {
         m_SensorSettings[fan_id].max_duty = 255;
       }
       m_SensorSettings[fan_id].fan_speed_curve.clear();
-      for (const auto &setting : fan_data["curves"].as<JsonArray>()) {
+      JsonArray curves = fan_data["curves"].as<JsonArray>();
+      for (JsonVariant setting : curves) {
         m_SensorSettings[fan_id].fan_speed_curve.push_back(
             {setting["temp"].as<float>(), setting["fan"].as<int>()});
       }

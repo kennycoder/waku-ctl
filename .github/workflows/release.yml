@@ -94,41 +94,26 @@ jobs:
           path: waku-ctl-manager-windows-x64.zip
 
   build-esp32:
-    name: Build ESP32-S3 Firmware (pioarduino)
+    name: Build ESP32-S3 Firmware (ESP-IDF)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Build firmware & LittleFS with ESP-IDF
+        uses: espressif/esp-idf-ci-action@v1
         with:
-          python-version: "3.11"
-
-      - name: Cache PlatformIO
-        uses: actions/cache@v4
-        with:
-          path: ~/.platformio
-          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
-          restore-keys: |
-            ${{ runner.os }}-pio-
-
-      - name: Install PlatformIO
-        run: pip install --upgrade platformio
-
-      - name: Build firmware
-        run: pio run -e esp32-s3-waku-ctl
-
-      - name: Build LittleFS filesystem image
-        run: pio run -e esp32-s3-waku-ctl -t buildfs
+          esp_idf_version: v5.4
+          target: esp32s3
+          command: idf.py build
 
       - name: Stage firmware artifacts
         run: |
           mkdir -p esp32-dist
-          cp .pio/build/esp32-s3-waku-ctl/firmware.bin esp32-dist/
-          cp .pio/build/esp32-s3-waku-ctl/littlefs.bin esp32-dist/
-          cp .pio/build/esp32-s3-waku-ctl/bootloader.bin esp32-dist/
-          cp .pio/build/esp32-s3-waku-ctl/partitions.bin esp32-dist/
+          cp build/waku-ctl.bin esp32-dist/firmware.bin
+          cp build/spiffs.bin esp32-dist/littlefs.bin
+          cp build/bootloader/bootloader.bin esp32-dist/bootloader.bin
+          cp build/partition_table/partition-table.bin esp32-dist/partitions.bin
 
       - name: Upload ESP32 firmware artifacts
         uses: actions/upload-artifact@v4

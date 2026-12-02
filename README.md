@@ -51,19 +51,22 @@ I'm happy to assemble a board for you for a fee, just drop me a message via emai
 *   `/data`: Contains the web interface files.
 *   `/usb-cdc-daemon-cpp`: Contains the C++20 / Dear ImGui system tray daemon for Linux and Windows (with HWiNFO64 integration on Windows).
 
-The firmware is developed using Visual Studio Code with the PlatformIO extension.
+The firmware is built using **Espressif ESP-IDF** (`v5.4+`) with `arduino-esp32` as an IDF component.
 
-## Building the Firmware
+## Building the Firmware (ESP-IDF)
 
-1.  Install [Visual Studio Code](https://code.visualstudio.com/).
-2.  Install the [PlatformIO IDE extension](https://platformio.org/platformio-ide) from the Visual Studio Code marketplace.
-3.  Clone this repository.
-4.  Open the cloned repository folder in Visual Studio Code.
-5.  PlatformIO will automatically detect the `platformio.ini` file and install the necessary dependencies.
-6.  Click the "Build" button in the PlatformIO toolbar (the checkmark icon) to compile the firmware.
-7.  Click the "Upload" button (the right arrow icon) to flash the firmware to your connected ESP32-S3 board.
-8.  Click "Build Filesystem Image" and "Upload Filesystem Image"
-9.  Reset the device and connect to its access point under the name of "waku-ctl" to finish setup.
+1.  Install [ESP-IDF v5.4+](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/get-started/) (or the ESP-IDF extension for Visual Studio Code).
+2.  Clone this repository and open an ESP-IDF terminal in the repository root.
+3.  Build both the firmware (`build/waku-ctl.bin`) and the LittleFS web UI image (`build/spiffs.bin`):
+    ```bash
+    idf.py set-target esp32s3
+    idf.py build
+    ```
+4.  Flash the firmware, partition table, and LittleFS image to your connected ESP32-S3 board:
+    ```bash
+    idf.py -p /dev/ttyUSB0 flash
+    ```
+5.  Reset the device and connect to its access point under the name of `"waku-ctl"` to finish setup.
 
 ### Building the USB CDC tray daemon for HWInfo64 integration
 

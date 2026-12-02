@@ -330,6 +330,7 @@ int runMainGui(AppState& state) {
             // Left Sidebar
             ImGui::BeginChild("Sidebar", ImVec2(160.0f, 0.0f), true);
             ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.0f, 0.5f));
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(34.0f, 5.0f));
 
             auto drawNavIcon = [](ImDrawList* dl, ImVec2 center, int iconKind) {
                 const ImU32 col = IM_COL32(225, 232, 240, 255);
@@ -382,8 +383,7 @@ int runMainGui(AppState& state) {
                 if (selected) {
                     ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
                 }
-                std::string padded = std::string("       ") + label;
-                if (ImGui::Button(padded.c_str(), ImVec2(-1.0f, 34.0f))) {
+                if (ImGui::Button(label, ImVec2(-1.0f, 34.0f))) {
                     activeTab = tab;
                     if (tab == NavTab::Curves) {
                         state.enqueueCommand("get-sensors");
@@ -397,7 +397,7 @@ int runMainGui(AppState& state) {
                 ImVec2 bMin = ImGui::GetItemRectMin();
                 ImVec2 bMax = ImGui::GetItemRectMax();
                 drawNavIcon(ImGui::GetWindowDrawList(),
-                            ImVec2(bMin.x + 18.0f, (bMin.y + bMax.y) * 0.5f), iconKind);
+                            ImVec2(bMin.x + 16.0f, (bMin.y + bMax.y) * 0.5f), iconKind);
                 if (selected) {
                     ImGui::PopStyleColor();
                 }
@@ -409,16 +409,16 @@ int runMainGui(AppState& state) {
             navButton("Settings", NavTab::Settings, 3);
 
             ImGui::Separator();
-            if (ImGui::Button("       Quit", ImVec2(-1.0f, 34.0f))) {
+            if (ImGui::Button("Quit", ImVec2(-1.0f, 34.0f))) {
                 state.quitRequested.store(true);
             }
             {
                 ImVec2 bMin = ImGui::GetItemRectMin();
                 ImVec2 bMax = ImGui::GetItemRectMax();
                 drawNavIcon(ImGui::GetWindowDrawList(),
-                            ImVec2(bMin.x + 18.0f, (bMin.y + bMax.y) * 0.5f), 4);
+                            ImVec2(bMin.x + 16.0f, (bMin.y + bMax.y) * 0.5f), 4);
             }
-            ImGui::PopStyleVar();
+            ImGui::PopStyleVar(2);
             ImGui::EndChild();
 
             ImGui::SameLine();

@@ -2,5 +2,7 @@
     "cmake.ignoreCMakeListsMissing": true,
     "files.associations": {
         "numeric": "cpp"
-    }
+    },
+    "idf.currentSetup": "/home/nikolai/.espressif/v5.4.5/esp-idf",
+    "idf.monitorPort": "/dev/ttyUSB0"
 }
