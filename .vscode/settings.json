@@ -1,4 +1,6 @@
 {
+    "cmake.configureOnOpen": false,
+    "cmake.automaticReconfigure": false,
     "cmake.ignoreCMakeListsMissing": true,
     "files.associations": {
         "numeric": "cpp"
